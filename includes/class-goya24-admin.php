@@ -220,7 +220,7 @@ final class Goya24_Admin {
 			self::url(
 				array(
 					'goya24' => 'store-failed',
-					'reason' => rawurlencode( mb_substr( $error, 0, 200 ) ),
+					'reason'    => rawurlencode( mb_substr( $error, 0, 200 ) ),
 				)
 			)
 		);
