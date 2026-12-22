@@ -6,7 +6,7 @@ body:
     id: versions
     attributes:
       label: Plugin, WordPress, WooCommerce and PHP versions
-      placeholder: "goya24 0.1.1, WordPress 7.1, WooCommerce 11.1, PHP 8.2"
+      placeholder: "goya24 0.2.0, WordPress 7.1, WooCommerce 11.1, PHP 8.2"
     validations:
       required: true
   - type: textarea

@@ -3,7 +3,7 @@
 # This file is distributed under the same license as the goya24 plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: goya24 0.1.1\n"
+"Project-Id-Version: goya24 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Goya-24/goya24-wordpress/issues\n"
 "POT-Creation-Date: 2026-09-12T00:00:00+00:00\n"
 "PO-Revision-Date: 2026-09-12 00:00+0000\n"

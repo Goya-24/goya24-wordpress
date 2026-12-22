@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: goya24 0.1.1\n"
+"Project-Id-Version: goya24 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Goya-24/goya24-wordpress/issues\n"
 "Last-Translator: Goya24 <hello@goya24.com>\n"
 "Language-Team: Goya24 <hello@goya24.com>\n"

@@ -4,7 +4,7 @@ Tags: live chat, ai chatbot, customer support, woocommerce, persian
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,10 +91,8 @@ Everything it stored on this site is removed: the key, the secret and the settin
 
 == Changelog ==
 
-= Unreleased =
+= 0.2.0 =
 * Signed-in users are introduced with a server-signed JWT (HS256) by default. The identity secret stays in WordPress. The legacy HMAC of the user id is still sent so older loaders keep working.
-
-= 0.1.1 =
 * Coding standards: align the WooCommerce store-failure redirect so the plugin passes WordPress phpcs.
 * Tested up to WordPress 7.2.
 
@@ -103,8 +101,8 @@ Everything it stored on this site is removed: the key, the secret and the settin
 
 == Upgrade Notice ==
 
-= 0.1.1 =
-Maintenance release: coding-standards fix. No change to how the messenger or connection works.
+= 0.2.0 =
+Signed-in users are introduced with a server-signed JWT (HS256). The identity secret stays in WordPress. Older loaders still receive the legacy HMAC of the user id.
 
 = 0.1.0 =
 First release.

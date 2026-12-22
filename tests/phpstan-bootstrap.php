@@ -5,7 +5,7 @@
  * @package Goya24
  */
 
-define( 'GOYA24_VERSION', '0.1.1' );
+define( 'GOYA24_VERSION', '0.2.0' );
 define( 'GOYA24_FILE', dirname( __DIR__ ) . '/goya24.php' );
 define( 'GOYA24_DIR', dirname( __DIR__ ) . '/' );
 define( 'GOYA24_URL', 'https://example.org/wp-content/plugins/goya24/' );
