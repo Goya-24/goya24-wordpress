@@ -29,7 +29,7 @@ Bump the version in `goya24.php` (the header and `GOYA24_VERSION`) and `readme.t
 - **One plugin.** WooCommerce support lives here, switched on when WooCommerce is present. There is no separate WooCommerce plugin, and nothing here requires WooCommerce.
 - **The plugin carries no UI of the messenger.** It prints one script tag; the messenger is served by goya24 in its own frame. A change to how the messenger looks belongs in goya24, not here.
 - **The loader's names do not change.** `widget.js` installs `window.dastyar24` and posts messages with `source: "dastyar24"`; those predate the goya24 brand and are a contract with every site that embeds the script.
-- **Secrets stay on the server.** The identity secret signs the user's id in PHP and is never printed, never returned by an endpoint, never put on the page.
+- **Secrets stay on the server.** The identity secret signs a short-lived HS256 JWT (and the legacy user-id HMAC) in PHP and is never printed, never returned by an endpoint, never put on the page.
 - **Everything is prefixed `goya24_` / `Goya24_`.** Functions, classes, options, transients, hooks, REST namespace. phpcs enforces it.
 
 ## Reporting a bug

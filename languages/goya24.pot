@@ -132,7 +132,7 @@ msgid "Tell the messenger who is signed in"
 msgstr ""
 
 #: includes/class-goya24-admin.php:315
-msgid "The agent greets a signed-in customer by name and, with WooCommerce connected, can find their orders without asking who they are. Their id is signed by this server, so nobody can pretend to be somebody else."
+msgid "The agent greets a signed-in customer by name and, with WooCommerce connected, can find their orders without asking who they are. This server signs a short-lived JWT (HS256) with the identity secret, which stays in WordPress and never reaches the browser, so nobody can pretend to be somebody else."
 msgstr ""
 
 #: includes/class-goya24-admin.php:326
@@ -164,7 +164,7 @@ msgid "•••••••• (set — leave blank to keep)"
 msgstr ""
 
 #: includes/class-goya24-admin.php:347
-msgid "Signs the ids of signed-in customers. Made on the Install page of your workspace and shown once; the Connect button brings it over on its own."
+msgid "Signs a short-lived JWT (HS256) for each signed-in customer, on this server. The secret stays in WordPress and is never printed on the page. Made on the Install page of your workspace and shown once; the Connect button brings it over on its own."
 msgstr ""
 
 #: includes/class-goya24-admin.php:352
@@ -214,7 +214,7 @@ msgid "This site talks to the workspace %s. The messenger is on every public pag
 msgstr ""
 
 #: includes/class-goya24-admin.php:437
-msgid "Signed-in customers are introduced with proof."
+msgid "Signed-in customers are introduced with a server-signed JWT."
 msgstr ""
 
 #: includes/class-goya24-admin.php:440

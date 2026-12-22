@@ -20,7 +20,7 @@
 
 - **The messenger on every public page.** One `async` script tag, added by the plugin; the messenger itself lives in a frame served by goya24, so a fix on the service reaches every site without a plugin update.
 - **One-button connection.** Settings → goya24 → _Connect to goya24_. You sign in, choose the workspace, and come back connected: the workspace key and the identity secret are posted to the site server-to-server, never through the address bar.
-- **Signed-in users, with proof.** The server signs the user's id with the workspace's secret (`hmac_sha256(secret, id)`); goya24 checks it before trusting the name and email. Nobody can edit the page and claim to be another customer.
+- **Signed-in users, with proof.** When the identity secret is set, the server signs a short-lived HS256 JWT (`data-user-token`) with `sub`, `iat`, `exp` and the user's name, email and other claims. goya24 treats every field inside a valid JWT as verified. The signing secret stays in WordPress and never reaches the browser. The legacy HMAC of the id (`hmac_sha256(secret, id)`) is still emitted as `data-user.hash` so older loaders keep working. Without a secret the plugin still sends unsigned `data-user`, marked as a claim.
 - **WooCommerce.** The customer is introduced by the name they gave at checkout, and _Connect the store_ takes the owner to WooCommerce's own authorization screen — WooCommerce issues the REST keys and posts them to goya24 itself. From then on a customer who is signed in to the store can ask about their own orders — status, items, tracking — and the agent answers from WooCommerce; a visitor who is not signed in is asked to sign in first, and nobody is shown anyone else's order. Product search is open to everyone. Changing an order's status needs a teammate's approval.
 - **Persian and English**, following the site's language, with the admin screen translated.
 
@@ -40,13 +40,16 @@ add_filter( 'goya24_should_load', fn( $load ) => $load && ! is_page( 'checkout' 
 
 // Introduce users by your CRM id instead of the WordPress one; the id is
 // signed after this filter runs, so it stays proven. Return null to send nothing.
+// Optional JWT claims: phone, plan, and a flat map of scalar attributes.
 add_filter( 'goya24_user', function ( $user, WP_User $wp_user ) {
-    $user['id']   = get_user_meta( $wp_user->ID, 'crm_id', true ) ?: $user['id'];
-    $user['plan'] = get_user_meta( $wp_user->ID, 'plan', true );
+    $user['id']         = get_user_meta( $wp_user->ID, 'crm_id', true ) ?: $user['id'];
+    $user['plan']       = get_user_meta( $wp_user->ID, 'plan', true );
+    $user['phone']      = get_user_meta( $wp_user->ID, 'billing_phone', true );
+    $user['attributes'] = array( 'region' => get_user_meta( $wp_user->ID, 'region', true ) );
     return $user;
 }, 10, 2 );
 
-// Anything the loader reads: data-theme, data-alignment, data-horizontal-padding …
+// Anything the loader reads: data-theme, data-alignment, data-horizontal-padding, data-user-token …
 add_filter( 'goya24_tag_attributes', fn( $attrs ) => $attrs + [ 'data-vertical-padding' => '32' ] );
 ```
 

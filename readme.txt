@@ -18,7 +18,7 @@ goya24 puts an AI support messenger in the corner of your site. It answers custo
 
 * Adds the messenger to every public page. Nothing to paste into a theme.
 * Connects your site to your goya24 workspace with one button — you sign in, choose the workspace, and come back connected. No keys to copy.
-* Introduces signed-in users to the messenger with proof: your server signs the user's id, so the agent greets them by name and nobody can pretend to be somebody else.
+* Introduces signed-in users to the messenger with proof: your server signs a short-lived JWT (HS256) with the identity secret, which stays in WordPress and never reaches the browser. The agent greets them by name and nobody can pretend to be somebody else. The older HMAC of the user id is still sent for loaders that have not switched yet.
 * Follows your site's language (Persian or English), colours and corner, or the ones you choose.
 
 **With WooCommerce**
@@ -29,7 +29,7 @@ goya24 puts an AI support messenger in the corner of your site. It answers custo
 **For developers**
 
 * `goya24_should_load` — keep the messenger off some pages.
-* `goya24_user` — change or veto what the messenger is told about the signed-in user (the id is signed after your filter runs).
+* `goya24_user` — change or veto what the messenger is told about the signed-in user (the id is signed after your filter runs). May include `phone`, `plan` and a flat `attributes` map; those fields ride inside the JWT when a secret is set.
 * `goya24_tag_attributes` — the data attributes on the tag.
 * `GOYA24_KEY`, `GOYA24_IDENTITY_SECRET` and `GOYA24_ORIGIN` in `wp-config.php` pin the settings for a staging site.
 
@@ -39,7 +39,7 @@ Source and issues: [github.com/Goya-24/goya24-wordpress](https://github.com/Goya
 
 This plugin connects your site to **goya24**, a hosted customer-support service at [goya24.com](https://goya24.com). You need a goya24 workspace to use it.
 
-Once connected, every public page loads `https://goya24.com/widget.js`, which opens the messenger in a frame served by goya24. The messenger sends goya24 the visitor's messages, the path and title of the page they are on, and — if "Tell the messenger who is signed in" is on — the signed-in user's id, name and email. With the store connected, goya24 reads orders, products and customers through WooCommerce's REST API using keys WooCommerce issued to it.
+Once connected, every public page loads `https://goya24.com/widget.js`, which opens the messenger in a frame served by goya24. The messenger sends goya24 the visitor's messages, the path and title of the page they are on, and — if "Tell the messenger who is signed in" is on — a server-signed JWT (or, without a secret, the signed-in user's id, name and email as an unsigned claim). With the store connected, goya24 reads orders, products and customers through WooCommerce's REST API using keys WooCommerce issued to it.
 
 Nothing is sent before the site is connected. [Terms of service](https://goya24.com/terms) · [Privacy policy](https://goya24.com/privacy)
 
@@ -68,7 +68,7 @@ No. It adds one small script tag, loaded `async` at the end of the page, and the
 
 = What does "with proof" mean for signed-in users? =
 
-Your server signs the user's id with a secret only it and goya24 hold. goya24 checks the signature before trusting the name and email, so a visitor cannot edit the page and claim to be another customer. Without the secret the details are still sent, marked as a claim.
+Your server signs a short-lived JWT (HS256) with a secret only it and goya24 hold. The secret stays in WordPress; it is never printed on the page, never returned by an endpoint, and never put in browser code. goya24 checks the signature before trusting the name, email and other claims inside the token, so a visitor cannot edit the page and claim to be another customer. The plugin still attaches the legacy HMAC of the user id for older loaders. Without the secret the details are still sent as unsigned `data-user`, marked as a claim.
 
 = Can I hide the messenger on some pages? =
 
@@ -90,6 +90,9 @@ Everything it stored on this site is removed: the key, the secret and the settin
 4. The messenger on a WooCommerce store, in Persian.
 
 == Changelog ==
+
+= Unreleased =
+* Signed-in users are introduced with a server-signed JWT (HS256) by default. The identity secret stays in WordPress. The legacy HMAC of the user id is still sent so older loaders keep working.
 
 = 0.1.1 =
 * Coding standards: align the WooCommerce store-failure redirect so the plugin passes WordPress phpcs.

@@ -116,6 +116,15 @@ final class Goya24_Frontend {
 
 		$user = Goya24_Identity::current();
 		if ( null !== $user ) {
+			$secret = Goya24_Options::secret();
+			if ( '' !== $secret ) {
+				$token = Goya24_Identity::issue_token( $secret, $user );
+				if ( '' !== $token ) {
+					$attributes['data-user-token'] = $token;
+				}
+			}
+			// Unsigned installs, and older loaders that still read `hash`,
+			// keep the JSON blob. The loader prefers `data-user-token`.
 			$attributes['data-user'] = (string) wp_json_encode( $user );
 		}
 
@@ -123,8 +132,8 @@ final class Goya24_Frontend {
 		 * The data attributes on the messenger tag.
 		 *
 		 * The loader reads `data-key`, `data-locale`, `data-theme`,
-		 * `data-alignment`, `data-horizontal-padding`, `data-vertical-padding`
-		 * and `data-user`.
+		 * `data-alignment`, `data-horizontal-padding`, `data-vertical-padding`,
+		 * `data-user` and `data-user-token`.
 		 *
 		 * @param array<string, string> $attributes Attribute name to value.
 		 */

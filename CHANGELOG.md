@@ -4,6 +4,12 @@ All notable changes to the goya24 WordPress plugin. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- Signed-in users are introduced with a server-signed HS256 JWT (`data-user-token`) when the identity secret is set. The token carries `sub`, `iat`, `exp` and optional `name`, `email`, `phone`, `plan` and `attributes`. Default lifetime is one hour, capped at 24 hours. The secret stays in WordPress and never reaches the browser.
+- The legacy HMAC of the user id (`Goya24_Identity::sign()`) is still computed and sent as `data-user.hash`, so older loaders keep working. Without a secret the plugin still emits unsigned `data-user`.
+- `goya24_user` may now supply `phone` and a flat `attributes` map. WooCommerce fills `phone` from the customer's billing phone when the filter has not already set one.
+
 ## [0.1.1] — 2026-12-19
 
 ### Fixed

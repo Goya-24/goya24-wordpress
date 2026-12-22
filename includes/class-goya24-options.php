@@ -118,7 +118,7 @@ final class Goya24_Options {
 	}
 
 	/**
-	 * The secret the site signs user ids with.
+	 * The secret the site signs identity JWTs (and the legacy user-id HMAC) with.
 	 *
 	 * @return string Empty when the site cannot prove who is signed in.
 	 */

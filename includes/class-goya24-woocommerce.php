@@ -57,11 +57,11 @@ final class Goya24_WooCommerce {
 	}
 
 	/**
-	 * Introduce the customer by the name they gave the store.
+	 * Introduce the customer by the name and billing phone they gave the store.
 	 *
-	 * @param array<string, string>|null $data The user as the tag will carry it.
-	 * @param WP_User                    $user The signed-in user.
-	 * @return array<string, string>|null
+	 * @param array<string, mixed>|null $data The user as the tag will carry it.
+	 * @param WP_User                   $user The signed-in user.
+	 * @return array<string, mixed>|null
 	 */
 	public function customer( $data, $user ) {
 		if ( ! is_array( $data ) || ! self::is_active() || ! class_exists( 'WC_Customer' ) ) {
@@ -80,6 +80,17 @@ final class Goya24_WooCommerce {
 		if ( '' !== $name ) {
 			$data['name'] = $name;
 		}
+
+		// Billing phone is what the customer typed at checkout. When the
+		// JWT is signed it becomes a verified fact; a filter that already
+		// set `phone` wins.
+		if ( empty( $data['phone'] ) ) {
+			$phone = trim( (string) $customer->get_billing_phone() );
+			if ( '' !== $phone ) {
+				$data['phone'] = $phone;
+			}
+		}
+
 		return $data;
 	}
 

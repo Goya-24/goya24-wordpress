@@ -122,8 +122,8 @@ msgid "Tell the messenger who is signed in"
 msgstr "به پیام‌رسان بگو چه کسی وارد سایت شده"
 
 #: includes/class-goya24-admin.php
-msgid "The agent greets a signed-in customer by name and, with WooCommerce connected, can find their orders without asking who they are. Their id is signed by this server, so nobody can pretend to be somebody else."
-msgstr "دستیار مشتری واردشده را با اسم صدا می‌زند و اگر ووکامرس وصل باشد، بدون اینکه بپرسد کیست سفارش‌هایش را پیدا می‌کند. شناسهٔ کاربر را همین سرور امضا می‌کند، پس کسی نمی‌تواند خودش را جای دیگری جا بزند."
+msgid "The agent greets a signed-in customer by name and, with WooCommerce connected, can find their orders without asking who they are. This server signs a short-lived JWT (HS256) with the identity secret, which stays in WordPress and never reaches the browser, so nobody can pretend to be somebody else."
+msgstr "دستیار مشتری واردشده را با اسم صدا می‌زند و اگر ووکامرس وصل باشد، بدون اینکه بپرسد کیست سفارش‌هایش را پیدا می‌کند. همین سرور با کلید امضا یک JWT کوتاه‌عمر (HS256) می‌سازد؛ کلید در وردپرس می‌ماند و به مرورگر نمی‌رسد، پس کسی نمی‌تواند خودش را جای دیگری جا بزند."
 
 #: includes/class-goya24-admin.php
 msgid "Advanced"
@@ -154,8 +154,8 @@ msgid "•••••••• (set — leave blank to keep)"
 msgstr "•••••••• (ثبت شده. برای نگه داشتن خالی بگذارید)"
 
 #: includes/class-goya24-admin.php
-msgid "Signs the ids of signed-in customers. Made on the Install page of your workspace and shown once; the Connect button brings it over on its own."
-msgstr "شناسهٔ مشتری‌های واردشده را امضا می‌کند. در صفحهٔ نصب فضای کاری ساخته می‌شود و فقط یک بار نشان داده می‌شود. دکمهٔ اتصال خودش آن را می‌آورد."
+msgid "Signs a short-lived JWT (HS256) for each signed-in customer, on this server. The secret stays in WordPress and is never printed on the page. Made on the Install page of your workspace and shown once; the Connect button brings it over on its own."
+msgstr "برای هر مشتری واردشده روی همین سرور یک JWT کوتاه‌عمر (HS256) امضا می‌کند. کلید در وردپرس می‌ماند و روی صفحه چاپ نمی‌شود. در صفحهٔ نصب فضای کاری ساخته می‌شود و فقط یک بار نشان داده می‌شود. دکمهٔ اتصال خودش آن را می‌آورد."
 
 #: includes/class-goya24-admin.php
 msgid "Service address"
@@ -201,8 +201,8 @@ msgid "This site talks to the workspace %s. The messenger is on every public pag
 msgstr "این سایت به فضای کاری %s وصل است. پیام‌رسان روی همهٔ صفحه‌های عمومی هست."
 
 #: includes/class-goya24-admin.php
-msgid "Signed-in customers are introduced with proof."
-msgstr "مشتری‌های واردشده با امضا معرفی می‌شوند."
+msgid "Signed-in customers are introduced with a server-signed JWT."
+msgstr "مشتری‌های واردشده با JWT امضاشده روی سرور معرفی می‌شوند."
 
 #: includes/class-goya24-admin.php
 msgid "No identity secret: signed-in customers are introduced as a claim, and the agent will not look their orders up. Reconnect to fix this."

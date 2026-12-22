@@ -125,6 +125,44 @@ class Test_Frontend extends WP_UnitTestCase {
 		$this->assertSame( (string) $id, $user['id'] );
 		$this->assertSame( 'sara@example.com', $user['email'] );
 		$this->assertSame( 64, strlen( $user['hash'] ) );
+
+		$this->assertMatchesRegularExpression( '/data-user-token="([^"]+)"/', $html );
+		preg_match( '/data-user-token="([^"]+)"/', $html, $token_match );
+		$token = html_entity_decode( $token_match[1], ENT_QUOTES );
+		$parts = explode( '.', $token );
+		$this->assertCount( 3, $parts );
+		$header = json_decode( base64_decode( strtr( $parts[0], '-_', '+/' ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- reading the JWT header.
+		$this->assertSame( 'HS256', $header['alg'] );
+		$this->assertSame( 'JWT', $header['typ'] );
+		$payload_b64 = strtr( $parts[1], '-_', '+/' );
+		$pad         = strlen( $payload_b64 ) % 4;
+		if ( $pad ) {
+			$payload_b64 .= str_repeat( '=', 4 - $pad );
+		}
+		$payload = json_decode( base64_decode( $payload_b64 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- reading the JWT payload.
+		$this->assertSame( (string) $id, $payload['sub'] );
+		$this->assertSame( 'sara@example.com', $payload['email'] );
+		$this->assertArrayHasKey( 'exp', $payload );
+		$this->assertArrayHasKey( 'iat', $payload );
+		$this->assertSame( 3600, $payload['exp'] - $payload['iat'] );
+		$this->assertStringNotContainsString( 'd951a306', $html, 'the secret is never printed' );
+	}
+
+	public function test_without_a_secret_the_tag_carries_an_unsigned_user_and_no_jwt() {
+		Goya24_Options::update( array( 'key' => self::KEY ) );
+		$id = self::factory()->user->create( array( 'user_email' => 'sara@example.com' ) );
+		wp_set_current_user( $id );
+
+		do_action( 'wp_enqueue_scripts' );
+		$html = get_echo( array( wp_scripts(), 'do_items' ), array( Goya24_Frontend::HANDLE ) );
+
+		$this->assertStringNotContainsString( 'data-user-token', $html );
+		$this->assertMatchesRegularExpression( '/data-user="([^"]+)"/', $html );
+		preg_match( '/data-user="([^"]+)"/', $html, $m );
+		$user = json_decode( html_entity_decode( $m[1], ENT_QUOTES ), true );
+		$this->assertSame( (string) $id, $user['id'] );
+		$this->assertSame( 'sara@example.com', $user['email'] );
+		$this->assertArrayNotHasKey( 'hash', $user );
 	}
 
 	public function test_other_scripts_are_left_alone() {

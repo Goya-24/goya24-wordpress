@@ -96,7 +96,7 @@ class Test_Admin extends WP_UnitTestCase {
 		$html = get_echo( array( $this->admin, 'render' ) );
 		$this->assertStringContainsString( 'Connected', $html );
 		$this->assertStringContainsString( 'Shop', $html );
-		$this->assertStringContainsString( 'introduced with proof', $html );
+		$this->assertStringContainsString( 'server-signed JWT', $html );
 		$this->assertStringContainsString( 'action=goya24_disconnect', $html );
 		$this->assertStringNotContainsString( 'd951a306', $html, 'the secret is never printed' );
 	}
