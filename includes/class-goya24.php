@@ -67,24 +67,12 @@ final class Goya24 {
 	private function __construct() {
 		register_activation_hook( GOYA24_FILE, array( __CLASS__, 'activate' ) );
 
-		add_action( 'init', array( $this, 'load_textdomain' ) );
-
 		$this->frontend    = new Goya24_Frontend();
 		$this->connect     = new Goya24_Connect();
 		$this->woocommerce = new Goya24_WooCommerce();
 		if ( is_admin() ) {
 			$this->admin = new Goya24_Admin();
 		}
-	}
-
-	/**
-	 * Translations. WordPress.org's language packs load on their own; the
-	 * bundled Persian is for a site that installed the zip by hand.
-	 *
-	 * @return void
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain( 'goya24', false, dirname( plugin_basename( GOYA24_FILE ) ) . '/languages' );
 	}
 
 	/**

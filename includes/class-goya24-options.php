@@ -275,23 +275,34 @@ final class Goya24_Options {
 		}
 
 		if ( isset( $input['locale'] ) ) {
-			$locale          = sanitize_key( $input['locale'] );
+			$locale          = sanitize_key( wp_unslash( $input['locale'] ) );
 			$clean['locale'] = in_array( $locale, array( 'auto', 'fa', 'en' ), true ) ? $locale : 'auto';
 		}
 
 		if ( isset( $input['theme'] ) ) {
-			$theme          = sanitize_key( $input['theme'] );
+			$theme          = sanitize_key( wp_unslash( $input['theme'] ) );
 			$clean['theme'] = in_array( $theme, array( 'auto', 'light', 'dark' ), true ) ? $theme : 'auto';
 		}
 
 		if ( isset( $input['alignment'] ) ) {
-			$clean['alignment'] = 'left' === sanitize_key( $input['alignment'] ) ? 'left' : 'right';
+			$clean['alignment'] = 'left' === sanitize_key( wp_unslash( $input['alignment'] ) ) ? 'left' : 'right';
 		}
 
 		// A checkbox that is off is simply absent from the post, so this
 		// field decides from the whole submission, not from its own presence.
 		if ( ! empty( $input['_form'] ) ) {
-			$clean['identify'] = ! empty( $input['identify'] );
+			$identify          = isset( $input['identify'] ) ? wp_unslash( $input['identify'] ) : '';
+			$clean['identify'] = ! empty( $identify );
+		} else {
+			// Internal writes — the connect callback, the store return, disconnect —
+			// pass the whole option and no form marker. register_setting() runs
+			// this sanitizer on every update_option(), including those writes,
+			// and admin_init is when the store return records its timestamp.
+			foreach ( array( 'workspace_id', 'workspace_name', 'connected_at', 'store_connected_at' ) as $field ) {
+				if ( isset( $input[ $field ] ) && is_string( $input[ $field ] ) ) {
+					$clean[ $field ] = sanitize_text_field( wp_unslash( $input[ $field ] ) );
+				}
+			}
 		}
 
 		return $clean;

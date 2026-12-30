@@ -23,6 +23,9 @@ class Test_Admin extends WP_UnitTestCase {
 	}
 
 	public function tear_down() {
+		$_GET     = array();
+		$_REQUEST = array();
+		remove_filter( 'wp_redirect', '__return_false' );
 		set_current_screen( 'front' );
 		wp_set_current_user( 0 );
 		parent::tear_down();
@@ -45,6 +48,7 @@ class Test_Admin extends WP_UnitTestCase {
 		$this->assertArrayHasKey( Goya24_Options::OPTION, $registered );
 		$this->assertSame( array( 'Goya24_Options', 'sanitize' ), $registered[ Goya24_Options::OPTION ]['sanitize_callback'] );
 		$this->assertFalse( $registered[ Goya24_Options::OPTION ]['show_in_rest'] );
+		$this->assertSame( Goya24_Admin::CAP, $registered[ Goya24_Options::OPTION ]['capability'] );
 	}
 
 	public function test_the_plugins_list_offers_connect_then_settings() {
@@ -114,5 +118,142 @@ class Test_Admin extends WP_UnitTestCase {
 		$this->assertFalse( get_option( Goya24_Options::OPTION ) );
 		$this->assertFalse( get_transient( Goya24_Connect::STATE_TRANSIENT ) );
 		$this->assertSame( '', get_user_meta( get_current_user_id(), Goya24_Admin::DISMISSED_META, true ) );
+	}
+
+	public function test_disconnect_refuses_a_missing_nonce_and_an_editor() {
+		Goya24_Options::update( array( 'key' => self::KEY ) );
+		$this->silence_redirects();
+		$this->death_throws();
+
+		try {
+			$this->admin->disconnect();
+			$this->fail( 'a disconnect without a nonce must die' );
+		} catch ( RuntimeException $e ) {
+			$this->assertNotSame( '', $e->getMessage() );
+		}
+		$this->assertTrue( Goya24_Options::is_connected() );
+
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'goya24_disconnect' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		try {
+			$this->admin->disconnect();
+			$this->fail( 'an editor must not disconnect the site' );
+		} catch ( RuntimeException $e ) {
+			$this->assertStringContainsString( 'not allowed', $e->getMessage() );
+		}
+		$this->assertTrue( Goya24_Options::is_connected() );
+	}
+
+	public function test_disconnect_with_nonce_and_capability_forgets_the_workspace() {
+		Goya24_Options::update( array( 'key' => self::KEY ) );
+		$this->silence_redirects();
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'goya24_disconnect' );
+
+		$this->admin->disconnect();
+
+		$this->assertFalse( Goya24_Options::is_connected() );
+	}
+
+	public function test_connect_and_dismiss_refuse_a_missing_nonce() {
+		$this->silence_redirects();
+		$this->death_throws();
+
+		try {
+			$this->admin->connect();
+			$this->fail( 'connect without a nonce must die' );
+		} catch ( RuntimeException $e ) {
+			$this->assertNotSame( '', $e->getMessage() );
+		}
+		$this->assertFalse( get_transient( Goya24_Connect::STATE_TRANSIENT ) );
+
+		try {
+			$this->admin->dismiss_notice();
+			$this->fail( 'dismiss without a nonce must die' );
+		} catch ( RuntimeException $e ) {
+			$this->assertNotSame( '', $e->getMessage() );
+		}
+		$this->assertSame( '', get_user_meta( get_current_user_id(), Goya24_Admin::DISMISSED_META, true ) );
+	}
+
+	public function test_dismiss_notice_with_nonce_and_capability_hides_it() {
+		$this->silence_redirects();
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'goya24_dismiss_notice' );
+
+		$this->admin->dismiss_notice();
+
+		$this->assertSame( '1', (string) get_user_meta( get_current_user_id(), Goya24_Admin::DISMISSED_META, true ) );
+	}
+
+	public function test_connect_store_refuses_an_editor_even_with_a_nonce() {
+		$this->silence_redirects();
+		$this->death_throws();
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'goya24_connect_store' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		try {
+			$this->admin->connect_store();
+			$this->fail( 'an editor must not start the store connection' );
+		} catch ( RuntimeException $e ) {
+			$this->assertStringContainsString( 'not allowed', $e->getMessage() );
+		}
+	}
+
+	public function test_store_return_url_is_not_html_escaped() {
+		$url = add_query_arg(
+			'_wpnonce',
+			wp_create_nonce( 'goya24_store_returned' ),
+			Goya24_Admin::url( array( 'goya24' => 'store' ) )
+		);
+		$this->assertStringNotContainsString( '&amp;', $url );
+		$this->assertStringContainsString( '_wpnonce=', $url );
+		$this->assertStringContainsString( 'goya24=store', $url );
+
+		$escaped = wp_nonce_url( Goya24_Admin::url( array( 'goya24' => 'store' ) ), 'goya24_store_returned' );
+		$this->assertStringContainsString( '&amp;', $escaped, 'wp_nonce_url is for hrefs; the WooCommerce return_url must not use it' );
+	}
+
+	public function test_store_returned_needs_capability_and_the_nonce_from_the_button() {
+		$this->silence_redirects();
+		$_GET['page']      = Goya24_Admin::PAGE;
+		$_GET['goya24'] = 'store';
+		$_GET['success']   = '1';
+
+		$this->admin->store_returned();
+		$this->assertSame( '', Goya24_Options::get( 'store_connected_at' ), 'no nonce: the store stays disconnected' );
+
+		$_GET['_wpnonce'] = wp_create_nonce( 'goya24_store_returned' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->admin->store_returned();
+		$this->assertSame( '', Goya24_Options::get( 'store_connected_at' ), 'an editor cannot mark the store connected' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['_wpnonce'] = wp_create_nonce( 'goya24_store_returned' );
+		$this->admin->store_returned();
+		$this->assertNotSame( '', Goya24_Options::get( 'store_connected_at' ) );
+	}
+
+	/**
+	 * Keep redirects from sending headers or ending the test.
+	 *
+	 * @return void
+	 */
+	private function silence_redirects() {
+		add_filter( 'wp_redirect', '__return_false' );
+	}
+
+	/**
+	 * Turn wp_die() into an exception the test can catch.
+	 *
+	 * @return void
+	 */
+	private function death_throws() {
+		add_filter(
+			'wp_die_handler',
+			static function () {
+				return static function ( $message ) {
+					throw new RuntimeException( is_string( $message ) ? $message : 'wp_die' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test double for wp_die(), not output.
+				};
+			}
+		);
 	}
 }

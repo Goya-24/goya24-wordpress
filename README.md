@@ -22,7 +22,7 @@
 - **One-button connection.** Settings → goya24 → _Connect to goya24_. You sign in, choose the workspace, and come back connected: the workspace key and the identity secret are posted to the site server-to-server, never through the address bar.
 - **Signed-in users, with proof.** When the identity secret is set, the server signs a short-lived HS256 JWT (`data-user-token`) with `sub`, `iat`, `exp` and the user's name, email and other claims. goya24 treats every field inside a valid JWT as verified. The signing secret stays in WordPress and never reaches the browser. The legacy HMAC of the id (`hmac_sha256(secret, id)`) is still emitted as `data-user.hash` so older loaders keep working. Without a secret the plugin still sends unsigned `data-user`, marked as a claim.
 - **WooCommerce.** The customer is introduced by the name they gave at checkout, and _Connect the store_ takes the owner to WooCommerce's own authorization screen — WooCommerce issues the REST keys and posts them to goya24 itself. From then on a customer who is signed in to the store can ask about their own orders — status, items, tracking — and the agent answers from WooCommerce; a visitor who is not signed in is asked to sign in first, and nobody is shown anyone else's order. Product search is open to everyone. Changing an order's status needs a teammate's approval.
-- **Persian and English**, following the site's language, with the admin screen translated.
+- **Persian and English**, following the site's language. Admin translations come from WordPress.org language packs.
 
 ## Install
 

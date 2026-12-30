@@ -77,23 +77,27 @@ final class Goya24_Connect {
 				// Unauthenticated on purpose: goya24's server calls this,
 				// not a signed-in user. The one-time state made by
 				// start_url() is the credential, and it is checked first.
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( $this, 'can_receive' ),
 				'args'                => array(
 					'state'     => array(
-						'required' => true,
-						'type'     => 'string',
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
 					),
 					'key'       => array(
-						'required' => true,
-						'type'     => 'string',
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
 					),
 					'secret'    => array(
-						'required' => false,
-						'type'     => 'string',
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
 					),
 					'workspace' => array(
-						'required' => false,
-						'type'     => 'object',
+						'required'          => false,
+						'type'              => 'object',
+						'sanitize_callback' => array( __CLASS__, 'sanitize_workspace' ),
 					),
 				),
 			)
@@ -112,20 +116,52 @@ final class Goya24_Connect {
 	}
 
 	/**
-	 * What goya24 posts once the admin has chosen a workspace.
+	 * The one-time state is the credential for POST /connect.
+	 *
+	 * Goya24's server calls this, not a signed-in WordPress user, so a
+	 * nonce and current_user_can() do not apply. A missing, expired or
+	 * guessed state is refused here, before anything is stored.
 	 *
 	 * @param WP_REST_Request $request The request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return true|WP_Error
 	 */
-	public function receive( WP_REST_Request $request ) {
+	public function can_receive( WP_REST_Request $request ) {
 		$expected = get_transient( self::STATE_TRANSIENT );
-		$state    = (string) $request->get_param( 'state' );
+		$state    = sanitize_text_field( (string) $request->get_param( 'state' ) );
 		if ( ! is_string( $expected ) || '' === $expected || ! hash_equals( $expected, $state ) ) {
 			return new WP_Error(
 				'goya24_unknown_state',
 				__( 'This connection request is unknown or has expired. Start again from the plugin settings.', 'goya24' ),
 				array( 'status' => 403 )
 			);
+		}
+		return true;
+	}
+
+	/**
+	 * Keep only the workspace fields the plugin stores.
+	 *
+	 * @param mixed $workspace Raw workspace object from the request.
+	 * @return array<string, string>
+	 */
+	public static function sanitize_workspace( $workspace ) {
+		$workspace = is_array( $workspace ) ? $workspace : array();
+		return array(
+			'id'   => isset( $workspace['id'] ) ? sanitize_text_field( (string) $workspace['id'] ) : '',
+			'name' => isset( $workspace['name'] ) ? sanitize_text_field( (string) $workspace['name'] ) : '',
+		);
+	}
+
+	/**
+	 * What goya24 posts once the admin has chosen a workspace.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function receive( WP_REST_Request $request ) {
+		$allowed = $this->can_receive( $request );
+		if ( true !== $allowed ) {
+			return $allowed;
 		}
 
 		$key = trim( sanitize_text_field( (string) $request->get_param( 'key' ) ) );
@@ -146,8 +182,7 @@ final class Goya24_Connect {
 			);
 		}
 
-		$workspace = $request->get_param( 'workspace' );
-		$workspace = is_array( $workspace ) ? $workspace : array();
+		$workspace = self::sanitize_workspace( $request->get_param( 'workspace' ) );
 
 		// The state is spent whether or not the rest was valid: a retry
 		// starts from the button again.
@@ -157,8 +192,8 @@ final class Goya24_Connect {
 			array(
 				'key'                => $key,
 				'secret'             => $secret,
-				'workspace_id'       => isset( $workspace['id'] ) ? sanitize_text_field( (string) $workspace['id'] ) : '',
-				'workspace_name'     => isset( $workspace['name'] ) ? sanitize_text_field( (string) $workspace['name'] ) : '',
+				'workspace_id'       => $workspace['id'],
+				'workspace_name'     => $workspace['name'],
 				'connected_at'       => gmdate( 'c' ),
 				'store_connected_at' => '',
 			)

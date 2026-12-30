@@ -89,4 +89,3 @@ jobs:
         uses: WordPress/plugin-check-action@v1
         with:
           build-dir: build/goya24
-          exclude-directories: languages

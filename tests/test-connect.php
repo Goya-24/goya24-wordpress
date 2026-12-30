@@ -167,4 +167,42 @@ class Test_Connect extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( self::SECRET, wp_json_encode( $data ) );
 		$this->assertStringNotContainsString( self::KEY, wp_json_encode( $data ) );
 	}
+
+	public function test_connect_strips_workspace_fields_the_plugin_does_not_store() {
+		Goya24_Connect::start_url( 'https://example.org/wp-admin/' );
+		$state = get_transient( Goya24_Connect::STATE_TRANSIENT );
+
+		$response = $this->post(
+			array(
+				'state'     => $state,
+				'key'       => self::KEY,
+				'secret'    => self::SECRET,
+				'workspace' => array(
+					'id'    => 'ce4a8f01-cb92-446f-9340-cadba5730634',
+					'name'  => 'Shop',
+					'extra' => '<script>alert(1)</script>',
+				),
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'Shop', Goya24_Options::get( 'workspace_name' ) );
+		$this->assertSame( 'ce4a8f01-cb92-446f-9340-cadba5730634', Goya24_Options::get( 'workspace_id' ) );
+		$stored = get_option( Goya24_Options::OPTION );
+		$this->assertArrayNotHasKey( 'extra', $stored );
+	}
+
+	public function test_sanitize_workspace_keeps_only_id_and_name() {
+		$clean = Goya24_Connect::sanitize_workspace(
+			array(
+				'id'    => ' abc ',
+				'name'  => '<b>Shop</b>',
+				'extra' => 'nope',
+			)
+		);
+
+		$this->assertSame( 'abc', $clean['id'] );
+		$this->assertSame( 'Shop', $clean['name'] );
+		$this->assertArrayNotHasKey( 'extra', $clean );
+	}
 }
